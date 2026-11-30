@@ -1,0 +1,20 @@
+{
+  "name": "Sam Okafor",
+  "description": "Test persona: trail runner with a 50k in three weeks.",
+  "shoe_size": "9.5",
+  "shoe_width": "standard",
+  "preferences": {"surface": "trail", "notes": "Needs grip and a rock plate."},
+  "weekly_mileage": [
+    {"week_start": "2026-11-23", "miles": 42.0, "runs": 5, "long_run_miles": 20.0},
+    {"week_start": "2026-11-16", "miles": 45.5, "runs": 6, "long_run_miles": 22.0},
+    {"week_start": "2026-11-09", "miles": 40.2, "runs": 5, "long_run_miles": 18.0},
+    {"week_start": "2026-11-02", "miles": 38.7, "runs": 5, "long_run_miles": 16.0}
+  ],
+  "gear": [
+    {"name": "Northline Ridge Runner (9.5)", "distance_miles": 455, "added": "2026-02-10", "primary": true}
+  ],
+  "events": [
+    {"name": "Blue Hills Trail 50k", "date": "2026-12-20", "distance": "50k", "surface": "trail", "source": "calendar"}
+  ],
+  "recovery": {"status": "normal", "notes": "Fine."}
+}

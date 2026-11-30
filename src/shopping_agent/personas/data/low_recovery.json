@@ -1,0 +1,17 @@
+{
+  "name": "Jordan Lee",
+  "description": "Test persona: low recovery and shin splints; data sources disagree.",
+  "shoe_size": "11",
+  "shoe_width": "standard",
+  "preferences": {"surface": "road", "notes": "Physio suggested a stability shoe."},
+  "weekly_mileage": [
+    {"week_start": "2026-11-23", "miles": 12.0, "runs": 2, "long_run_miles": 6.0},
+    {"week_start": "2026-11-16", "miles": 30.0, "runs": 5, "long_run_miles": 10.0},
+    {"week_start": "2026-11-09", "miles": 32.0, "runs": 5, "long_run_miles": 11.0}
+  ],
+  "gear": [
+    {"name": "Pacefield Everyday (11)", "distance_miles": 520, "added": "2025-11-01", "primary": true}
+  ],
+  "events": [],
+  "recovery": {"status": "low", "notes": "Recovery score low for 9 days; reported shin pain."}
+}

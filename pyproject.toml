@@ -1,0 +1,50 @@
+[project]
+name = "shopping-agent"
+version = "0.1.0"
+description = "Personal shopping agent: commerce MCP server with server-enforced mandates and a pre-checkout verifier (senior capstone demo)"
+readme = "README.md"
+authors = [
+    { name = "pmansy1", email = "168098891+pmansy1@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "mcp[cli]>=2.3.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "stripe>=17.1.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+shopagent = "shopping_agent.cli:main"
+commerce-mcp = "shopping_agent.mcp_servers.commerce:main"
+persona-mcp = "shopping_agent.mcp_servers.persona:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "anyio>=4.16.0",
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["e2e: end-to-end tests that launch MCP servers as subprocesses"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["shopping_agent"]
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

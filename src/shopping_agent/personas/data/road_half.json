@@ -1,0 +1,26 @@
+{
+  "name": "Alex Rivera",
+  "description": "Demo persona: road runner training for a half marathon; current shoes are worn out.",
+  "shoe_size": "10.5",
+  "shoe_width": "wide",
+  "preferences": {"surface": "road", "notes": "Prefers cushioned shoes for long runs. Wide forefoot."},
+  "weekly_mileage": [
+    {"week_start": "2026-11-23", "miles": 31.4, "runs": 5, "long_run_miles": 11.0},
+    {"week_start": "2026-11-16", "miles": 29.8, "runs": 5, "long_run_miles": 10.0},
+    {"week_start": "2026-11-09", "miles": 30.5, "runs": 5, "long_run_miles": 10.0},
+    {"week_start": "2026-11-02", "miles": 27.1, "runs": 4, "long_run_miles": 9.0},
+    {"week_start": "2026-10-26", "miles": 28.0, "runs": 5, "long_run_miles": 9.0},
+    {"week_start": "2026-10-19", "miles": 25.6, "runs": 4, "long_run_miles": 8.0},
+    {"week_start": "2026-10-12", "miles": 24.9, "runs": 4, "long_run_miles": 8.0},
+    {"week_start": "2026-10-05", "miles": 22.3, "runs": 4, "long_run_miles": 7.0}
+  ],
+  "gear": [
+    {"name": "Stride Labs Tempo 2 (10.5 wide)", "distance_miles": 412, "added": "2026-04-02", "primary": true},
+    {"name": "Pacefield Everyday (10.5)", "distance_miles": 188, "added": "2025-09-14", "primary": false}
+  ],
+  "events": [
+    {"name": "Hartford Winter Half Marathon", "date": "2027-01-17", "distance": "half_marathon",
+     "surface": "road", "source": "calendar"}
+  ],
+  "recovery": {"status": "normal", "notes": "No injuries reported."}
+}
