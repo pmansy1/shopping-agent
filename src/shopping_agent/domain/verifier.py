@@ -20,12 +20,18 @@ def _field_issue(line: CartLine, field: str, wanted: str | None, actual: str | N
     return [f"'{line.name}' has {field} '{actual}', but the user confirmed {field} '{wanted}'."]
 
 
+def _attribute_value(line: CartLine, key: str) -> str | None:
+    """Variant-level fields (e.g. color) live on the line itself, not in the product attributes."""
+    variant_fields = {"color": line.color}
+    return variant_fields[key] if key in variant_fields else line.attributes.get(key)
+
+
 def _line_issues(profile: PurchaseProfile, line: CartLine) -> list[str]:
     issues = _field_issue(line, "category", profile.category, line.category)
     issues += _field_issue(line, "size", profile.size, line.size)
     issues += _field_issue(line, "width", profile.width, line.width)
     for key, wanted in profile.required_attributes.items():
-        issues += _field_issue(line, key, wanted, line.attributes.get(key))
+        issues += _field_issue(line, key, wanted, _attribute_value(line, key))
     return issues
 
 
