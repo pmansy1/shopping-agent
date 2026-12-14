@@ -82,3 +82,15 @@ def test_profile_without_size_does_not_check_size():
 def test_profile_rejects_zero_quantity():
     with pytest.raises(ValidationError):
         PurchaseProfile(category="running_shoes", quantity=0)
+
+
+def test_required_color_is_checked_against_the_variant_color():
+    profile = PROFILE.model_copy(update={"required_attributes": {"color": "black"}})
+    assert verify_cart(profile, (_line(color="black"),)).passed
+
+
+def test_flags_wrong_variant_color():
+    profile = PROFILE.model_copy(update={"required_attributes": {"color": "black"}})
+    decision = verify_cart(profile, (_line(color="blue"),))
+    assert not decision.passed
+    assert decision.issues == ("'Tempo 3' has color 'blue', but the user confirmed color 'black'.",)
