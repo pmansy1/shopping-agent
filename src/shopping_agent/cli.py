@@ -32,7 +32,9 @@ def _web(settings: Settings, port: int) -> None:  # pragma: no cover - starts a 
 
 def _mcp_config(settings: Settings) -> None:
     """Config for Claude Desktop / Claude Code. Secrets stay in .env, never in this file."""
-    env = {"SHOPAGENT_DB": str(settings.db_path), "SHOPAGENT_PERSONA": settings.persona}
+    # Absolute path: the MCP client launches the server from its own working directory.
+    env = {"SHOPAGENT_DB": str(settings.db_path.expanduser().resolve()), "SHOPAGENT_PERSONA": settings.persona,
+           "SHOPAGENT_USER": settings.user_id}
 
     def entry(module: str) -> dict[str, object]:
         return {"command": sys.executable, "args": ["-m", module], "env": env}

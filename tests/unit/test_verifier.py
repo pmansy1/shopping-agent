@@ -94,3 +94,10 @@ def test_flags_wrong_variant_color():
     decision = verify_cart(profile, (_line(color="blue"),))
     assert not decision.passed
     assert decision.issues == ("'Tempo 3' has color 'blue', but the user confirmed color 'black'.",)
+
+
+@pytest.mark.parametrize("key, value", [("width", "wide"), ("size", "10.5")])
+def test_required_size_or_width_attribute_reads_the_variant(key, value):
+    profile = PurchaseProfile(category="running_shoes", quantity=1, required_attributes={key: value})
+    line = _line(attributes={})  # size/width live on the variant, not in product attributes
+    assert verify_cart(profile, (line,)).passed

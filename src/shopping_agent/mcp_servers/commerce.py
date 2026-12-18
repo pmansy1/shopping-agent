@@ -6,6 +6,7 @@ server configuration, and approval comes from the human, not from a tool the age
 
 import logging
 import sys
+import threading
 from datetime import UTC, datetime
 from typing import Any
 
@@ -46,11 +47,15 @@ def _to_cents(dollars: float | None) -> int | None:
 
 def build_commerce_server(service: ShoppingService) -> MCPServer:
     server = MCPServer("commerce", instructions=INSTRUCTIONS)
+    # Sync tools run on worker threads but share one SQLite connection; one call at a time keeps
+    # transactions from interleaving (a write joining another call's transaction, BEGIN failing).
+    service_lock = threading.Lock()
 
     def guard(fn):
-        """Convert expected failures into friendly tool errors (never stack traces)."""
+        """Run one service call at a time; convert expected failures into friendly tool errors."""
         try:
-            return fn()
+            with service_lock:
+                return fn()
         except ServiceError as exc:
             raise ToolError(str(exc)) from exc
         except ValidationError as exc:

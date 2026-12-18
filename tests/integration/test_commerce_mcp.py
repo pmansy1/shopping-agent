@@ -94,3 +94,29 @@ async def test_get_product_and_mandate(service):
 async def test_negative_max_price_is_rejected(service):
     async with Client(build_commerce_server(service)) as client:
         assert (await _call(client, "search_products", {"max_price": -5})).is_error
+
+
+async def test_overlapping_tool_calls_do_not_share_the_connection_at_once(service):
+    """Sync tools run on worker threads; the shared SQLite connection must see one call at a time."""
+    import asyncio
+    import threading
+    import time
+
+    active, peak, lock = [0], [0], threading.Lock()
+    original = service.get_mandate
+
+    def slow_get_mandate():
+        with lock:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+        time.sleep(0.05)
+        try:
+            return original()
+        finally:
+            with lock:
+                active[0] -= 1
+
+    service.get_mandate = slow_get_mandate
+    async with Client(build_commerce_server(service)) as client:
+        await asyncio.gather(*(_call(client, "get_mandate") for _ in range(4)))
+    assert peak[0] == 1
