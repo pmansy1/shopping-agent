@@ -21,8 +21,8 @@ def _field_issue(line: CartLine, field: str, wanted: str | None, actual: str | N
 
 
 def _attribute_value(line: CartLine, key: str) -> str | None:
-    """Variant-level fields (e.g. color) live on the line itself, not in the product attributes."""
-    variant_fields = {"color": line.color}
+    """Variant-level fields (size, width, color) live on the line itself, not in the product attributes."""
+    variant_fields = {"size": line.size, "width": line.width, "color": line.color}
     return variant_fields[key] if key in variant_fields else line.attributes.get(key)
 
 

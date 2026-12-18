@@ -32,3 +32,19 @@ def test_bad_config_returns_error_code(monkeypatch, capsys):
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_live_nope")
     assert main(["reset"]) == 2
     assert "TEST key" in capsys.readouterr().err
+
+
+def test_mcp_config_carries_the_configured_user(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("SHOPAGENT_DB", str(tmp_path / "shop.db"))
+    monkeypatch.setenv("SHOPAGENT_USER", "alice")
+    assert main(["mcp-config"]) == 0
+    servers = json.loads(capsys.readouterr().out)["mcpServers"]
+    assert all(s["env"]["SHOPAGENT_USER"] == "alice" for s in servers.values())
+
+
+def test_mcp_config_makes_a_relative_db_path_absolute(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SHOPAGENT_DB", "data/shop.db")
+    assert main(["mcp-config"]) == 0
+    db = json.loads(capsys.readouterr().out)["mcpServers"]["commerce"]["env"]["SHOPAGENT_DB"]
+    assert db == str((tmp_path / "data" / "shop.db").resolve())

@@ -97,12 +97,12 @@ class ShoppingService:
         key = idempotency_key.strip()
         if not key or len(key) > MAX_TEXT:
             raise InputError("idempotency_key must be a non-empty string (at most 200 characters).")
-        cart = self._repo.get_cart(cart_id)
-        if cart is None or cart.user_id != self._user_id:
-            raise NotFoundError(f"No cart with id '{cart_id}'.")
-        now = self._clock()
         try:
             with self._repo.transaction():
+                # Read the cart and the clock only once the write lock is held, so a concurrent
+                # checkout cannot act on a stale "open" cart or an earlier mandate timestamp.
+                cart = self._owned_cart(cart_id)
+                now = self._clock()
                 result = self._checkout_locked(cart, key, now)
         except StockError as exc:
             logger.error("Stock changed after payment for cart %s; payment needs a refund", cart.id)
@@ -111,6 +111,12 @@ class ShoppingService:
         return result
 
     # ---- internals -------------------------------------------------------------
+
+    def _owned_cart(self, cart_id: str) -> Cart:
+        cart = self._repo.get_cart(cart_id)
+        if cart is None or cart.user_id != self._user_id:
+            raise NotFoundError(f"No cart with id '{cart_id}'.")
+        return cart
 
     def _build_lines(self, items: Sequence[tuple[str, int]]) -> tuple[CartLine, ...]:
         if not items or len(items) > MAX_CART_ITEMS:

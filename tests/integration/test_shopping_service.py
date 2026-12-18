@@ -1,5 +1,7 @@
 """The checkout pipeline: cart -> verifier -> mandate -> payment -> order, against a real SQLite store."""
 
+from contextlib import contextmanager
+
 import pytest
 
 from shopping_agent.payments.fake import FakePaymentProvider
@@ -195,3 +197,44 @@ def test_get_order_roundtrip(service):
     assert service.get_order(order.id) == order
     with pytest.raises(NotFoundError):
         service.get_order("missing")
+
+
+def _track_transaction(repo):
+    """Wrap repo.transaction so tests can see whether a call happens while the write lock is held."""
+    state = {"in_tx": False}
+    original = repo.transaction
+
+    @contextmanager
+    def tracked():
+        with original():
+            state["in_tx"] = True
+            try:
+                yield
+            finally:
+                state["in_tx"] = False
+
+    repo.transaction = tracked
+    return state
+
+
+def test_checkout_reads_cart_inside_write_transaction(service, repo):
+    service.save_purchase_profile(DEMO_PROFILE)
+    cart = service.create_cart([(TEMPO_WIDE, 1)]).cart
+    state = _track_transaction(repo)
+    seen = []
+    original_get_cart = repo.get_cart
+    repo.get_cart = lambda cart_id: seen.append(state["in_tx"]) or original_get_cart(cart_id)
+    assert service.checkout(cart.id, "k").status == "completed"
+    assert seen and all(seen)  # a stale pre-lock read could let two keys charge one cart
+
+
+def test_checkout_samples_clock_inside_write_transaction(repo):
+    state = _track_transaction(repo)
+    seen = []
+    svc = ShoppingService(repo=repo, payments=FakePaymentProvider(), user_id=USER,
+                          clock=lambda: seen.append(state["in_tx"]) or NOW)
+    svc.save_purchase_profile(DEMO_PROFILE)
+    cart = svc.create_cart([(TEMPO_WIDE, 1)]).cart
+    seen.clear()
+    assert svc.checkout(cart.id, "k").status == "completed"
+    assert seen and all(seen)
