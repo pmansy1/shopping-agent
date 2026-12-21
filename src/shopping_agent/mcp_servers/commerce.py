@@ -102,7 +102,8 @@ def build_commerce_server(service: ShoppingService) -> MCPServer:
     @server.tool()
     def checkout(cart_id: str, idempotency_key: str) -> dict[str, Any]:
         """Buy a cart after the user said yes. The server re-checks the verifier and the mandate and may
-        refuse. Use a new idempotency_key per purchase; reuse the same key when retrying the same purchase."""
+        refuse. Use a new idempotency_key per purchase; reuse the same key when retrying the same purchase.
+        If a checkout errors or its outcome is unclear, retry the SAME cart_id; a new cart is a new payment."""
         return presenters.checkout_dict(guard(lambda: service.checkout(cart_id, idempotency_key)))
 
     @server.tool()

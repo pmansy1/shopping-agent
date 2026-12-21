@@ -69,6 +69,18 @@ def test_stripe_errors_become_payment_errors():
         StripePaymentProvider(_client(intents)).charge(1, "usd", "k", "d", {})
 
 
+def test_declined_card_says_a_new_cart_is_needed():
+    declined = stripe.CardError("Your card was declined.", param=None, code="card_declined")
+    with pytest.raises(PaymentError, match="declined.*new cart"):
+        StripePaymentProvider(_client(_RecordingIntents(error=declined))).charge(1, "usd", "k", "d", {})
+
+
+def test_unknown_payment_outcome_says_to_keep_the_same_cart():
+    timeout = stripe.APIConnectionError("timed out")
+    with pytest.raises(PaymentError, match="same cart"):
+        StripePaymentProvider(_client(_RecordingIntents(error=timeout))).charge(1, "usd", "k", "d", {})
+
+
 def test_factory_uses_fake_without_key():
     settings = Settings.from_env({})
     assert build_payment_provider(settings).name == "fake"

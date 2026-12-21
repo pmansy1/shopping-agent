@@ -6,7 +6,7 @@ A personal shopping agent that buys through **my MCP server**, where purchase au
 - **Mandate:** how much (checked against the **total with tax + shipping**), on what (categories, quantity), until when.
 - **Verifier:** rule-based check that the cart matches what the user confirmed (size, width, category, attributes, quantity).
 - **No approve tool, and no user/email argument.** Identity comes from server config; approval comes from the human.
-- **Idempotent checkout:** retrying with the same key never buys twice.
+- **Idempotent checkout:** retrying with the same key never buys twice, and a retry of the same cart reuses the same payment even with a new key.
 
 Running shoes are the **demo example**. The catalog has several product types.
 

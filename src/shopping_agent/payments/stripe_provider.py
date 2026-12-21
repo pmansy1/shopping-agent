@@ -48,9 +48,18 @@ class StripePaymentProvider:
             intent = self._client.v1.payment_intents.create(
                 params=params, options={"idempotency_key": idempotency_key}
             )
+        except stripe.CardError as exc:
+            # A definite "no": nothing was charged. Stripe replays this answer for the same key (kept for
+            # at least 24 hours), so retrying needs a new cart, which gives a new key.
+            logger.warning("Stripe declined the card (key=%s): %r", idempotency_key, exc)
+            raise PaymentError("The card was declined and nothing was charged. "
+                               "To try again, create a new cart.") from exc
         except stripe.StripeError as exc:
+            # The outcome may be unknown (a timeout can follow a successful charge), so only the same
+            # key is safe to retry.
             logger.error("Stripe charge failed (key=%s): %r", idempotency_key, exc)
-            raise PaymentError("Stripe could not process the test payment. Try again later.") from exc
+            raise PaymentError("Stripe could not confirm the test payment. Retry the same cart; "
+                               "a new cart could charge the card twice.") from exc
         if intent.status != "succeeded":
             logger.error("Stripe PaymentIntent %s ended in status %s", intent.id, intent.status)
             raise PaymentError(f"Stripe payment did not succeed (status: {intent.status}).")

@@ -188,8 +188,10 @@ class ShoppingService:
 
     def _pay_and_record(self, cart, lines, price, mandate, key, now) -> CheckoutResult:
         description = ", ".join(f"{line.quantity}x {line.name}" for line in lines)
+        # Key the payment on the cart alone. A cart can become only one order, so it must map to only one
+        # payment. The agent picks `key`; if it were included, a retry after a crash could charge again.
         try:
-            payment = self._payments.charge(price.total_cents, DEFAULT_CURRENCY, f"checkout-{cart.id}-{key}",
+            payment = self._payments.charge(price.total_cents, DEFAULT_CURRENCY, f"checkout-{cart.id}",
                                             description, {"cart_id": cart.id, "user_id": self._user_id})
         except PaymentError as exc:
             return CheckoutResult.refused("payment", str(exc))
